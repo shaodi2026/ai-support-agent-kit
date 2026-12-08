@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-support-agent-kit"
+version = "0.1.0"
+description = "Local-first AI customer-support agent kit: retrieval-grounded replies, human escalation, ticket triage and analytics. Zero dependencies."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["customer-support", "chatbot", "retrieval", "tf-idf", "helpdesk", "ecommerce"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Communications :: Chat",
+]
+
+[project.scripts]
+ai-support-agent-kit = "ai_support_agent_kit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ai_support_agent_kit*"]
