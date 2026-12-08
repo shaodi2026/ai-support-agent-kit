@@ -223,3 +223,21 @@ python3 -m unittest discover -s tests -v
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## FAQ
+### How can a small e-commerce shop answer support questions with AI without hallucinating policies?
+
+Point ai-support-agent-kit at your help documents. It retrieves the relevant passages and drafts replies where every factual sentence cites its source chunk. If retrieval confidence is too low, it says it cannot confirm the answer and escalates to a human — it never invents a shipping or returns policy.
+### Does it send my customer data to an external AI API?
+
+Not in the default local mode: retrieval and drafting run entirely on your machine with the Python standard library and make no network calls. You can review every draft before sending.
+### Which conversations get escalated to a human automatically?
+
+Low-confidence answers, refund intent, complaints and legal threats (English and Chinese keywords), negative sentiment, and medical/legal topics — each with a machine-readable escalation reason for your team.
+### Can it triage and measure support work?
+
+Yes. Tickets are categorized (billing, refund, shipping, technical, account, other) and prioritized (urgent to low) from keywords, amounts, and urgency signals, and JSONL session logs produce auto-resolution rate, escalation rate, category distribution, and 1-5 satisfaction analytics.
+---
+
+*Need this adapted to your files and rules, or done for you? Custom service: [AI Customer-Support Chatbot — grounded in your own docs](https://www.fiverr.com/dishaodev/build-an-ai-customer-support-chatbot-for-your-website-with-your-own-docs) (from $80). Related open-source tools: [review-reply-assistant](https://github.com/xx6708603-sys/review-reply-assistant), [customer-feedback-analyzer](https://github.com/xx6708603-sys/customer-feedback-analyzer), [email-automation-kit](https://github.com/xx6708603-sys/email-automation-kit).*
