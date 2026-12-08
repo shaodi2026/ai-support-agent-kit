@@ -1,5 +1,7 @@
 # ai-support-agent-kit
 
+[![Tests](https://github.com/xx6708603-sys/ai-support-agent-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/xx6708603-sys/ai-support-agent-kit/actions/workflows/tests.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+
 A local-first AI customer-support agent kit for small e-commerce and shop
 owners. Point it at a folder of help documents (`.txt` / `.md`) and it drafts
 evidence-grounded replies, escalates risky conversations to a human, triages
