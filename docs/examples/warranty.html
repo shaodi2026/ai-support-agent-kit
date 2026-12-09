@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warranty and repair - ai-support-agent-kit</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:0 auto;padding:24px;line-height:1.55;color:#1a1a1a}
+nav{border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:20px} nav a{margin-right:14px}
+pre{background:#f6f8fa;padding:14px;overflow-x:auto;border-radius:6px;font-size:13px}
+code{background:#f0f0f0;padding:1px 4px;border-radius:3px} pre code{background:none;padding:0}
+table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}
+.badge{display:inline-block;background:#eef;border:1px solid #99c;border-radius:4px;padding:1px 7px;font-size:12px}</style></head><body><nav><a href="../index.html">Home</a><a href="../api.html">API reference</a><a href="../examples/index.html">Examples</a><a href="../comparison.html">Comparison</a><a href="../faq.html">FAQ</a><a href="https://github.com/shaodi2026/ai-support-agent-kit">GitHub</a></nav><h1>Warranty and repair</h1>
+<p>Warranty coverage answers plus ticket category/priority triage.</p>
+<p><span class="badge">runnable</span> <code>python3 examples/scenario_warranty.py</code> - output below is the verbatim output of running this file against v2.0.0.</p>
+<h2>Code</h2>
+<pre><code>&quot;&quot;&quot;Scenario 4: warranty and repair triage.
+
+Run: python3 examples/scenario_warranty.py
+&quot;&quot;&quot;
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ai_support_agent_kit import IncrementalIndex, Responder, classify_ticket
+
+DOCS = {
+    &quot;warranty.md&quot;: &quot;# Warranty\n\nAll electronics include a 1 year warranty covering manufacturing defects. If a device stops working under warranty, contact support with your order number for a repair or replacement. Accidental damage is not covered by the standard warranty.&quot;,
+    &quot;repair.md&quot;: &quot;# Repair\n\nWarranty repair takes 7 to 10 business days after the device arrives at the repair center. Keep the repair tracking number from your confirmation email to check repair status.&quot;,
+}
+
+index = IncrementalIndex()
+for doc_id, text in DOCS.items():
+    index.add_document(doc_id, text, source=doc_id)
+agent = Responder.from_index(index)
+
+for q in [&quot;My device is broken and stopped working, is repair covered by warranty?&quot;,
+          &quot;How long does warranty repair take after the device arrives?&quot;]:
+    a = agent.answer(q)
+    print(f&quot;Q: {q}&quot;)
+    print(f&quot;A: {a.text}&quot;)
+    print(f&quot;   intent={a.intent} category={a.category} priority={a.priority} escalate={a.escalate}&quot;)
+
+for text in [&quot;Urgent: device broken, order is $650, repair needed today&quot;,
+             &quot;How do I check repair status?&quot;]:
+    t = classify_ticket(text)
+    print(f&quot;Ticket: {text!r} -&gt; category={t.category} priority={t.priority}&quot;)
+</code></pre>
+<h2>Verified output</h2>
+<pre>Q: My device is broken and stopped working, is repair covered by warranty?
+A: Hello, I am an AI assistant. I can help with common questions, and I will connect you with a human agent when needed. If a device stops working under warranty, contact support with your order number for a repair or replacement. [Source: warranty.md#0] Accidental damage is not covered by the standard warranty. [Source: warranty.md#0] Warranty repair takes 7 to 10 business days after the device arrives at the repair center. [Source: repair.md#1] Keep the repair tracking number from your confirmation email to check repair status. [Source: repair.md#1]
+   intent=technical category=technical priority=high escalate=False
+Q: How long does warranty repair take after the device arrives?
+A: Hello, I am an AI assistant. I can help with common questions, and I will connect you with a human agent when needed. Warranty repair takes 7 to 10 business days after the device arrives at the repair center. [Source: repair.md#1] Keep the repair tracking number from your confirmation email to check repair status. [Source: repair.md#1] All electronics include a 1 year warranty covering manufacturing defects. [Source: warranty.md#0] If a device stops working under warranty, contact support with your order number for a repair or replacement. [Source: warranty.md#0]
+   intent=technical category=technical priority=normal escalate=False
+Ticket: &#x27;Urgent: device broken, order is $650, repair needed today&#x27; -&gt; category=technical priority=urgent
+Ticket: &#x27;How do I check repair status?&#x27; -&gt; category=technical priority=low</pre>
+<p><a href="index.html">All examples</a> - <a href="../api.html">API reference</a> - <a href="../index.html">home</a></p><hr><p><small>ai-support-agent-kit v2.0.0 - MIT license - zero dependencies, local-first. <a href="../index.html">Documentation home</a></small></p></body></html>

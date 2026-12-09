@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live knowledge-base update - ai-support-agent-kit</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:0 auto;padding:24px;line-height:1.55;color:#1a1a1a}
+nav{border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:20px} nav a{margin-right:14px}
+pre{background:#f6f8fa;padding:14px;overflow-x:auto;border-radius:6px;font-size:13px}
+code{background:#f0f0f0;padding:1px 4px;border-radius:3px} pre code{background:none;padding:0}
+table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}
+.badge{display:inline-block;background:#eef;border:1px solid #99c;border-radius:4px;padding:1px 7px;font-size:12px}</style></head><body><nav><a href="../index.html">Home</a><a href="../api.html">API reference</a><a href="../examples/index.html">Examples</a><a href="../comparison.html">Comparison</a><a href="../faq.html">FAQ</a><a href="https://github.com/shaodi2026/ai-support-agent-kit">GitHub</a></nav><h1>Live knowledge-base update</h1>
+<p>Change a policy document and see answers update without rebuilding the index; save and reload.</p>
+<p><span class="badge">runnable</span> <code>python3 examples/scenario_incremental.py</code> - output below is the verbatim output of running this file against v2.0.0.</p>
+<h2>Code</h2>
+<pre><code>&quot;&quot;&quot;Scenario 6: live knowledge-base update without a full rebuild.
+
+Run: python3 examples/scenario_incremental.py
+&quot;&quot;&quot;
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ai_support_agent_kit import IncrementalIndex, Responder
+
+index = IncrementalIndex()
+index.add_document(&quot;shipping.md&quot;, &quot;# Shipping\n\nStandard shipping takes 3 to 5 business days after your order ships.&quot;, source=&quot;shipping.md&quot;)
+index.add_document(&quot;returns.md&quot;, &quot;# Returns\n\nYou can return an unused item within 30 days of delivery for an exchange.&quot;, source=&quot;returns.md&quot;)
+agent = Responder.from_index(index)
+
+print(&quot;Before:&quot;, agent.answer(&quot;How long does standard shipping take?&quot;).text)
+touched = agent.update_document(
+    &quot;shipping.md&quot;,
+    &quot;# Shipping\n\nStandard shipping takes 4 to 6 business days after your order ships.&quot;,
+)
+print(f&quot;update touched {touched} chunk(s); corpus still {index.chunk_count} chunks&quot;)
+print(&quot;After:&quot;, agent.answer(&quot;How long does standard shipping take?&quot;).text)
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = index.save(Path(tmp) / &quot;index.json&quot;)
+    loaded = IncrementalIndex.load(path)
+    print(f&quot;saved+reloaded: {len(loaded)} documents, {loaded.chunk_count} chunks&quot;)
+    print(&quot;Reloaded answer:&quot;, Responder.from_index(loaded).answer(&quot;How long does standard shipping take?&quot;).text)
+</code></pre>
+<h2>Verified output</h2>
+<pre>Before: Hello, I am an AI assistant. I can help with common questions, and I will connect you with a human agent when needed. Standard shipping takes 3 to 5 business days after your order ships. [Source: shipping.md#0]
+update touched 1 chunk(s); corpus still 2 chunks
+After: Hello, I am an AI assistant. I can help with common questions, and I will connect you with a human agent when needed. Standard shipping takes 4 to 6 business days after your order ships. [Source: shipping.md#2]
+saved+reloaded: 2 documents, 2 chunks
+Reloaded answer: Hello, I am an AI assistant. I can help with common questions, and I will connect you with a human agent when needed. Standard shipping takes 4 to 6 business days after your order ships. [Source: shipping.md#1]</pre>
+<p><a href="index.html">All examples</a> - <a href="../api.html">API reference</a> - <a href="../index.html">home</a></p><hr><p><small>ai-support-agent-kit v2.0.0 - MIT license - zero dependencies, local-first. <a href="../index.html">Documentation home</a></small></p></body></html>

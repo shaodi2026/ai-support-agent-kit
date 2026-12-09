@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comparison - ai-support-agent-kit</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:0 auto;padding:24px;line-height:1.55;color:#1a1a1a}
+nav{border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:20px} nav a{margin-right:14px}
+pre{background:#f6f8fa;padding:14px;overflow-x:auto;border-radius:6px;font-size:13px}
+code{background:#f0f0f0;padding:1px 4px;border-radius:3px} pre code{background:none;padding:0}
+table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}
+.badge{display:inline-block;background:#eef;border:1px solid #99c;border-radius:4px;padding:1px 7px;font-size:12px}</style></head><body><nav><a href="index.html">Home</a><a href="api.html">API reference</a><a href="examples/index.html">Examples</a><a href="comparison.html">Comparison</a><a href="faq.html">FAQ</a><a href="https://github.com/shaodi2026/ai-support-agent-kit">GitHub</a></nav><h1>Comparison with similar tools</h1>
+<p>Same-corpus benchmark, measured locally on 2026-12-10 (shared machine - treat timings as order-of-magnitude). Reproduce with <code>python3 benchmarks/compare.py --chatterbot</code> (ChatterBot part needs <code>chatterbot</code> + <code>en_core_web_sm</code> installed).</p>
+<h2>Method</h2>
+<ul>
+<li>Knowledge base: 1,200 synthetic FAQ documents (6 topics x 200), seed 20261210.</li>
+<li>Questions: 240 labelled turns - 100 direct, 80 multi-turn (40 sessions x 2), 60 that should be handed to a human.</li>
+<li>Grounded-answer proxy: the reply mentions the topic's defining keyword (and, for this kit, carries a citation). The synthetic vocabulary is aligned with support wording, so accuracy figures are an upper-bound sanity check, not a field trial.</li>
+<li>ChatterBot 1.2.19 (BestMatch) was trained on Q/A pairs authored from the same FAQ facts in the same phrasing family - its native FAQ mode. It exposes no intent or handoff API, so those cells are "not provided", not zero.</li>
+<li>Rasa and Botpress are documentation comparisons: Rasa 3.6.21 requires Python &lt;3.11 (PyPI metadata) and cannot be installed on this Python 3.12 machine; Botpress is a TypeScript platform, not a Python package.</li>
+</ul>
+<h2>Measured results (this machine)</h2>
+<table>
+<tr><th>Metric</th><th>ai-support-agent-kit 2.0.0</th><th>ChatterBot 1.2.19 BestMatch</th></tr>
+<tr><td>Index / train 1,200 FAQs</td><td>0.16-0.17 s</td><td>10.1-11.3 s</td></tr>
+<tr><td>Update 100 documents</td><td>0.014 s (incremental, no rebuild)</td><td>retrain (no incremental update API)</td></tr>
+<tr><td>Per-question latency (mean / median, 240 turns)</td><td>3.5-4.1 ms / 2.6-3.0 ms</td><td>24.7-28.7 ms / 16.5-17.0 ms</td></tr>
+<tr><td>Grounded-answer proxy (180 answerable turns)</td><td>180/180 (100%, with citations)</td><td>145-147/180 (80.6-81.7%, no citations)</td></tr>
+<tr><td>Intent accuracy (140 labelled turns)</td><td>140/140 (synthetic upper bound)</td><td>not provided (no intent API)</td></tr>
+<tr><td>Handoff precision / recall (60 should-escalate)</td><td>1.00 / 1.00 (TP 60, FP 0, FN 0)</td><td>not provided (no handoff API)</td></tr>
+<tr><td>Install footprint</td><td>0 dependencies; 272 KB package source</td><td>50 packages installed; 361 MB site-packages incl. spaCy model</td></tr>
+<tr><td>Runtime network calls</td><td>none (local mode)</td><td>none after install (local storage adapters)</td></tr>
+</table>
+<h2>Documentation comparison (not measured)</h2>
+<table>
+<tr><th>Capability</th><th>ai-support-agent-kit</th><th>ChatterBot</th><th>Rasa</th><th>Botpress</th></tr>
+<tr><td>Form factor</td><td>Python library + CLI, stdlib only</td><td>Python dialog-engine library</td><td>Python ML framework (NLU + dialogue policies, training data in YAML)</td><td>TypeScript platform (Studio visual builder, Desk, Webchat)</td></tr>
+<tr><td>Knowledge source</td><td>Your .txt/.md documents, incremental index</td><td>Trained conversation pairs / corpora</td><td>Training examples, stories, rules; retrieval via custom actions</td><td>Knowledge Bases over documents/websites (RAG)</td></tr>
+<tr><td>Citations on answers</td><td>Yes, per sentence</td><td>No</td><td>Via custom actions (not built in)</td><td>Knowledge agent answers (platform feature)</td></tr>
+<tr><td>Human handoff</td><td>Built-in SLA queue with claim semantics</td><td>Not provided</td><td>Fallback/handoff patterns via rules and channels</td><td>Desk / HITL escalation (platform feature)</td></tr>
+<tr><td>Multi-turn memory</td><td>Built-in session memory + slots</td><td>Conversation storage (no slot/topic resolution)</td><td>Tracker + slots (core feature)</td><td>Conversation memory agents (platform feature)</td></tr>
+<tr><td>Dependencies</td><td>0</td><td>spaCy, SQLAlchemy, etc. (5 direct)</td><td>95 requirement entries on PyPI (3.6.21)</td><td>Node/TypeScript stack or hosted cloud</td></tr>
+<tr><td>Best fit</td><td>Small shops/freelancers needing auditable doc-grounded support offline</td><td>General-purpose chatbots trained on dialog data</td><td>Teams building custom ML assistants with training pipelines</td><td>Teams wanting a visual, multi-channel agent platform</td></tr>
+</table>
+<p>Sources: PyPI metadata for <a href="https://pypi.org/pypi/ChatterBot/json">ChatterBot</a> and <a href="https://pypi.org/pypi/rasa/json">Rasa</a> (versions, Python bounds, requirement counts, checked 2026-12-10); Botpress behavior/handoff documentation at <a href="https://botpress.com/docs/viber/build/behavior/">botpress.com/docs</a>. Rasa and Botpress are broader platforms - this kit deliberately covers the narrower document-grounded support subset with no dependencies.</p>
+<p>Back to <a href="index.html">home</a> - <a href="examples/index.html">examples</a> - <a href="faq.html">FAQ</a>.</p><hr><p><small>ai-support-agent-kit v2.0.0 - MIT license - zero dependencies, local-first. <a href="index.html">Documentation home</a></small></p></body></html>

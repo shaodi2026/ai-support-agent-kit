@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Appointment consulting - ai-support-agent-kit</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:0 auto;padding:24px;line-height:1.55;color:#1a1a1a}
+nav{border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:20px} nav a{margin-right:14px}
+pre{background:#f6f8fa;padding:14px;overflow-x:auto;border-radius:6px;font-size:13px}
+code{background:#f0f0f0;padding:1px 4px;border-radius:3px} pre code{background:none;padding:0}
+table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}
+.badge{display:inline-block;background:#eef;border:1px solid #99c;border-radius:4px;padding:1px 7px;font-size:12px}</style></head><body><nav><a href="../index.html">Home</a><a href="../api.html">API reference</a><a href="../examples/index.html">Examples</a><a href="../comparison.html">Comparison</a><a href="../faq.html">FAQ</a><a href="https://github.com/shaodi2026/ai-support-agent-kit">GitHub</a></nav><h1>Appointment consulting</h1>
+<p>Booking, rescheduling, cancellation policy, and a medical question that must go to a human.</p>
+<p><span class="badge">runnable</span> <code>python3 examples/scenario_appointment.py</code> - output below is the verbatim output of running this file against v2.0.0.</p>
+<h2>Code</h2>
+<pre><code>&quot;&quot;&quot;Scenario 3: appointment consulting (booking, rescheduling, cancellation).
+
+Run: python3 examples/scenario_appointment.py
+&quot;&quot;&quot;
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ai_support_agent_kit import HandoffQueue, IncrementalIndex, MemoryStore, Responder
+
+DOCS = {
+    &quot;booking.md&quot;: &quot;# Booking\n\nTo book an appointment, choose a time slot on the booking page and confirm with your email. A confirmation email with the appointment details arrives within 10 minutes of booking.&quot;,
+    &quot;reschedule.md&quot;: &quot;# Rescheduling\n\nYou can reschedule an appointment up to 24 hours before the booked time from your account page. Rescheduling keeps the same service and consultant when a slot is available.&quot;,
+    &quot;cancel.md&quot;: &quot;# Cancellation\n\nCancel an appointment at least 24 hours ahead for a full refund of the booking payment. Late cancellations keep a booking fee of $15 and refund the remaining payment.&quot;,
+}
+
+index = IncrementalIndex()
+for doc_id, text in DOCS.items():
+    index.add_document(doc_id, text, source=doc_id)
+queue = HandoffQueue()
+agent = Responder.from_index(index, memory=MemoryStore(), handoff_queue=queue)
+
+for q in [&quot;How do I book an appointment with my email account?&quot;,
+          &quot;Can I reschedule my appointment from my account page?&quot;,
+          &quot;What is the cancellation payment policy if I cancel late?&quot;,
+          &quot;I have chest pain before my appointment, what medication dosage should I take?&quot;]:
+    a = agent.chat(&quot;client-3&quot;, q)
+    print(f&quot;Q: {q}&quot;)
+    print(f&quot;A: {a.text}&quot;)
+    print(f&quot;   intent={a.intent} escalate={a.escalate} ticket={a.handoff_ticket_id} reasons={a.escalation_reasons}&quot;)
+st = queue.stats()
+print(f&quot;Queue: waiting={st[&#x27;waiting&#x27;]} claimed={st[&#x27;claimed&#x27;]} total={st[&#x27;total&#x27;]}&quot;)
+</code></pre>
+<h2>Verified output</h2>
+<pre>Q: How do I book an appointment with my email account?
+A: Hello, I am an AI assistant. I can help with common questions, and I will connect you with a human agent when needed. To book an appointment, choose a time slot on the booking page and confirm with your email. [Source: booking.md#0] A confirmation email with the appointment details arrives within 10 minutes of booking. [Source: booking.md#0]
+   intent=account escalate=False ticket=None reasons=[]
+Q: Can I reschedule my appointment from my account page?
+A: Hello, I am an AI assistant. I can help with common questions, and I will connect you with a human agent when needed. You can reschedule an appointment up to 24 hours before the booked time from your account page. [Source: reschedule.md#1] Rescheduling keeps the same service and consultant when a slot is available. [Source: reschedule.md#1]
+   intent=account escalate=False ticket=None reasons=[]
+Q: What is the cancellation payment policy if I cancel late?
+A: Hello, I am an AI assistant. I can help with common questions, and I will connect you with a human agent when needed. Cancel an appointment at least 24 hours ahead for a full refund of the booking payment. [Source: cancel.md#2] Late cancellations keep a booking fee of $15 and refund the remaining payment. [Source: cancel.md#2]
+   intent=billing escalate=False ticket=None reasons=[]
+Q: I have chest pain before my appointment, what medication dosage should I take?
+A: Hello, I am an AI assistant. I can help with common questions, and I will connect you with a human agent when needed. I am escalating this conversation to a human agent who will follow up with you.
+   intent=medical escalate=True ticket=1 reasons=[&#x27;medical_topic:chest pain&#x27;, &#x27;medical_topic:medication&#x27;, &#x27;medical_topic:dosage&#x27;, &#x27;sensitive_intent:medical&#x27;]
+Queue: waiting=1 claimed=0 total=1</pre>
+<p><a href="index.html">All examples</a> - <a href="../api.html">API reference</a> - <a href="../index.html">home</a></p><hr><p><small>ai-support-agent-kit v2.0.0 - MIT license - zero dependencies, local-first. <a href="../index.html">Documentation home</a></small></p></body></html>

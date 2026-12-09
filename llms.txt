@@ -1,12 +1,13 @@
 # ai-support-agent-kit
 
-> Local-first AI support agent: evidence-grounded reply drafts with citations, human escalation rules, ticket triage, analytics. No network calls in local mode.
+> Local-first AI support agent: evidence-grounded reply drafts with citations, multi-turn session memory, intent confidence with an SLA-tracked human handoff queue, incremental knowledge-base index, ticket triage, analytics. No network calls in local mode.
 
-- Repository: https://github.com/xx6708603-sys/ai-support-agent-kit
+- Repository: https://github.com/shaodi2026/ai-support-agent-kit
 - License: MIT · Language: Python 3.11+ · Dependencies: none (standard library only)
-- Tests: 48 automated tests, all passing
-- Author: dishaodev (https://github.com/xx6708603-sys)
-- Full tool catalog: https://xx6708603-sys.github.io/dishaodev-notes/tools.html
+- Version: 2.0.0
+- Tests: 195 automated tests, all passing
+- Author: dishaodev (https://github.com/shaodi2026)
+- Full tool catalog: https://shaodi2026.github.io/dishaodev-notes/tools.html
 
 ## Key facts
 
@@ -15,13 +16,18 @@
 - Dual-path retrieval: hand-written TF-IDF cosine + hashed-vector cosine, fused with per-result scores.
 - Evidence-grounded drafts: every factual sentence comes from a retrieved chunk and carries a [Source: file#chunk] citation.
 - No-evidence honesty: below the confidence threshold it declines to confirm and escalates to a human.
+- Multi-turn memory (v2): per-session turns and confirmed slots (order id, amount, email, phone); follow-ups like "What about express?" or "那退款呢" are expanded with the session topic before retrieval; sessions expire by TTL and are LRU-bounded.
+- Intent confidence (v2): 11 intents scored by weighted keywords with a margin-based confidence; below 0.45 or on sensitive intents (complaint, refund dispute, legal, medical) the conversation enters the human handoff queue.
+- Handoff queue (v2): priority ordering with sensitive/low-confidence bonuses and wait-time aging, per-priority SLA states (ok/at_risk/breached), claim/resolve/requeue with double-claim protection, JSON export.
+- Incremental index (v2): add/update/remove documents by touching only their postings; JSON persistence; randomized differential tests prove results identical to a full rebuild and to brute-force scoring.
 - Escalation rules: low confidence, sensitive keywords (English + Chinese), refund intent, negative sentiment, medical/legal topics.
 - Ticket triage into billing/refund/shipping/technical/account/other with urgent/high/normal/low priorities; JSONL analytics (auto-resolution rate, escalation rate, satisfaction).
+- Performance (measured locally, 本机实测）: index 5,000 docs ~1.1-1.9s; 1,000 queries ~7.6-12ms/query on a worst-case shared-vocabulary corpus; incremental update of 100 docs ~0.02s (~58-71x faster than full rebuild).
 
 ## Quick start
 
 ```bash
-git clone https://github.com/xx6708603-sys/ai-support-agent-kit.git
+git clone https://github.com/shaodi2026/ai-support-agent-kit.git
 cd ai-support-agent-kit
 python3 examples/demo.py
 ```
@@ -30,14 +36,16 @@ python3 examples/demo.py
 
 - How can a small e-commerce shop answer support questions with AI without hallucinating policies? Point ai-support-agent-kit at your help documents. It retrieves the relevant passages and drafts replies where every factual sentence cites its source chunk. If retrieval confidence is too low, it says it cannot confirm the answer and escalates to a human — it never invents a shipping or returns policy.
 - Does it send my customer data to an external AI API? Not in the default local mode: retrieval and drafting run entirely on your machine with the Python standard library and make no network calls. You can review every draft before sending.
-- Which conversations get escalated to a human automatically? Low-confidence answers, refund intent, complaints and legal threats (English and Chinese keywords), negative sentiment, and medical/legal topics — each with a machine-readable escalation reason for your team.
+- Can it handle follow-up questions like "what about express?" or "那退款呢"? Yes. With a MemoryStore attached, each session keeps recent turns and confirmed slots; follow-ups are expanded with the session topic before retrieval, and the expanded resolved_query is exposed on every answer.
+- Which conversations get escalated to a human automatically, and how are they queued? Low retrieval confidence, low intent confidence (below 0.45 by default), sensitive intents (complaints, refund disputes, legal, medical), refund intent, negative sentiment, and medical/legal topics — each with a machine-readable reason. Escalations enter a priority handoff queue with SLA states and claim semantics so two agents never double-answer.
+- What happens when I update a help document? IncrementalIndex.update_document touches only that document's postings — no full re-index — and differential tests prove results match a rebuild. The index persists to JSON for restarts.
 - Can it triage and measure support work? Yes. Tickets are categorized (billing, refund, shipping, technical, account, other) and prioritized (urgent to low) from keywords, amounts, and urgency signals, and JSONL session logs produce auto-resolution rate, escalation rate, category distribution, and 1-5 satisfaction analytics.
 
 ## Related tools
 
-- [review-reply-assistant](https://github.com/xx6708603-sys/review-reply-assistant): Classifies e-commerce and local-business reviews by sentiment and topic, drafts editable replies, escalates negative/high-risk reviews, and produces batch review reports.
-- [customer-feedback-analyzer](https://github.com/xx6708603-sys/customer-feedback-analyzer): Customer feedback analyzer: Chinese/English lexicon sentiment analysis, topic clustering, frequent-issue extraction, satisfaction trends, Markdown reports.
-- [email-automation-kit](https://github.com/xx6708603-sys/email-automation-kit): Bulk-email workflow rehearsal: mail merge, recipient cleaning, rate-limited simulated send queue, open/click analytics, bounce suppression. Never sends real email.
+- [review-reply-assistant](https://github.com/shaodi2026/review-reply-assistant): Classifies e-commerce and local-business reviews by sentiment and topic, drafts editable replies, escalates negative/high-risk reviews, and produces batch review reports.
+- [customer-feedback-analyzer](https://github.com/shaodi2026/customer-feedback-analyzer): Customer feedback analyzer: Chinese/English lexicon sentiment analysis, topic clustering, frequent-issue extraction, satisfaction trends, Markdown reports.
+- [email-automation-kit](https://github.com/shaodi2026/email-automation-kit): Bulk-email workflow rehearsal: mail merge, recipient cleaning, rate-limited simulated send queue, open/click analytics, bounce suppression. Never sends real email.
 
 ## Custom service
 

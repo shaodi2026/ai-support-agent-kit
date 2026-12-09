@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FAQ - ai-support-agent-kit</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:0 auto;padding:24px;line-height:1.55;color:#1a1a1a}
+nav{border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:20px} nav a{margin-right:14px}
+pre{background:#f6f8fa;padding:14px;overflow-x:auto;border-radius:6px;font-size:13px}
+code{background:#f0f0f0;padding:1px 4px;border-radius:3px} pre code{background:none;padding:0}
+table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}
+.badge{display:inline-block;background:#eef;border:1px solid #99c;border-radius:4px;padding:1px 7px;font-size:12px}</style></head><body><nav><a href="index.html">Home</a><a href="api.html">API reference</a><a href="examples/index.html">Examples</a><a href="comparison.html">Comparison</a><a href="faq.html">FAQ</a><a href="https://github.com/shaodi2026/ai-support-agent-kit">GitHub</a></nav><h1>FAQ</h1>
+<h2>How can a small shop answer support questions with AI without hallucinating policies?</h2>
+<p>Point the kit at your help documents. Replies are assembled from retrieved passages and every factual sentence carries a <code>[Source: file#chunk]</code> citation. With no supporting evidence the agent says it cannot confirm the answer and escalates to a human.</p>
+<h2>Does it send customer data to an external AI API?</h2>
+<p>Not in the default local mode: retrieval and drafting run on your machine with the Python standard library and make no network calls. A hosted model can be plugged in through the <code>LLMProvider</code> protocol in your own deployment code; key management stays with you.</p>
+<h2>How are follow-up questions handled?</h2>
+<p>With a <code>MemoryStore</code>, each session keeps recent turns and confirmed slots (order id, amount, email, phone). "What about express?" after a shipping question is expanded with the session topic before retrieval; the expanded <code>resolved_query</code> is exposed on every answer.</p>
+<h2>Which conversations go to a human automatically?</h2>
+<p>Low retrieval or intent confidence, sensitive intents (complaints, refund disputes, legal, medical), refund intent, negative sentiment, and medical/legal topics - each with a machine-readable reason, queued by priority with SLA tracking. See <a href="examples/handoff-queue.html">the queue example</a>.</p>
+<h2>What happens when a help document changes?</h2>
+<p><code>IncrementalIndex.update_document</code> touches only that document's postings; randomized differential tests prove results match a full rebuild. See <a href="examples/incremental.html">the live-update example</a>.</p>
+<h2>How do I install it?</h2>
+<p><code>pip install ai-support-agent-kit</code> once the PyPI release is published (name verified available on 2026-12-10; zero dependencies, Python &gt;= 3.11). Until then, clone the <a href="https://github.com/shaodi2026/ai-support-agent-kit">GitHub repository</a> and run <code>python3 examples/demo.py</code>.</p>
+<h2>What are the limits?</h2>
+<p>Retrieval is lexical (TF-IDF + hashed vectors), not semantic embeddings; follow-up resolution is heuristic; intent and escalation rules are keyword-based and tuned for e-commerce support wording. The handoff queue and memory store are in-process - persist them via <code>export()</code> / <code>to_dict()</code> for cross-restart durability.</p>
+<p>More: <a href="api.html">API reference</a> - <a href="comparison.html">comparison benchmark</a> - <a href="index.html">home</a>.</p><hr><p><small>ai-support-agent-kit v2.0.0 - MIT license - zero dependencies, local-first. <a href="index.html">Documentation home</a></small></p></body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Human handoff queue - ai-support-agent-kit</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:0 auto;padding:24px;line-height:1.55;color:#1a1a1a}
+nav{border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:20px} nav a{margin-right:14px}
+pre{background:#f6f8fa;padding:14px;overflow-x:auto;border-radius:6px;font-size:13px}
+code{background:#f0f0f0;padding:1px 4px;border-radius:3px} pre code{background:none;padding:0}
+table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}
+.badge{display:inline-block;background:#eef;border:1px solid #99c;border-radius:4px;padding:1px 7px;font-size:12px}</style></head><body><nav><a href="../index.html">Home</a><a href="../api.html">API reference</a><a href="../examples/index.html">Examples</a><a href="../comparison.html">Comparison</a><a href="../faq.html">FAQ</a><a href="https://github.com/shaodi2026/ai-support-agent-kit">GitHub</a></nav><h1>Human handoff queue</h1>
+<p>SLA states, effective priority ordering and claim semantics with a reproducible clock.</p>
+<p><span class="badge">runnable</span> <code>python3 examples/scenario_handoff_queue.py</code> - output below is the verbatim output of running this file against v2.0.0.</p>
+<h2>Code</h2>
+<pre><code>&quot;&quot;&quot;Scenario 5: human handoff queue with SLA states and claiming.
+
+Run: python3 examples/scenario_handoff_queue.py
+A fixed clock makes the SLA output reproducible.
+&quot;&quot;&quot;
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ai_support_agent_kit import HandoffQueue, IncrementalIndex, MemoryStore, Responder
+
+
+class Clock:
+    def __init__(self):
+        self.now = 1_700_000_000.0
+
+    def __call__(self):
+        return self.now
+
+
+clock = Clock()
+index = IncrementalIndex()
+index.add_document(&quot;help.md&quot;, &quot;# Help\n\nStandard shipping takes 3 to 5 business days. Contact support for account and billing questions.&quot;, source=&quot;help.md&quot;)
+queue = HandoffQueue(clock=clock)
+agent = Responder.from_index(index, memory=MemoryStore(clock=clock), handoff_queue=queue)
+
+for q in [&quot;This is terrible service, I want a refund of $80 right now!&quot;,
+          &quot;My lawyer will start a lawsuit in court&quot;,
+          &quot;Do you sell gift wrapping for birthday parties?&quot;]:
+    a = agent.chat(&quot;cust-9&quot;, q)
+    print(f&quot;Q: {q}&quot;)
+    print(f&quot;   escalate={a.escalate} priority={a.priority} ticket={a.handoff_ticket_id} reasons={a.escalation_reasons}&quot;)
+
+clock.now += 400
+print(&quot;Queue after 400s (service order):&quot;)
+for row in queue.export():
+    print(f&quot;- ticket {row[&#x27;ticket_id&#x27;]} priority={row[&#x27;priority&#x27;]} intent={row[&#x27;intent&#x27;]} &quot;
+          f&quot;sla={row[&#x27;sla_status&#x27;]} effective_priority={row[&#x27;effective_priority&#x27;]:.1f}&quot;)
+claimed = queue.claim(&quot;agent-1&quot;)
+print(f&quot;agent-1 claimed ticket {claimed.ticket_id}: {claimed.question!r}&quot;)
+print(&quot;Stats:&quot;, queue.stats())
+</code></pre>
+<h2>Verified output</h2>
+<pre>Q: This is terrible service, I want a refund of $80 right now!
+   escalate=True priority=urgent ticket=1 reasons=[&#x27;refund_intent:refund&#x27;, &#x27;negative_sentiment:terrible&#x27;, &#x27;low_confidence:0.000&#x27;, &#x27;sensitive_intent:complaint&#x27;, &#x27;no_evidence&#x27;]
+Q: My lawyer will start a lawsuit in court
+   escalate=True priority=normal ticket=2 reasons=[&#x27;legal_topic:lawsuit&#x27;, &#x27;legal_topic:lawyer&#x27;, &#x27;sensitive_keyword:lawsuit&#x27;, &#x27;sensitive_keyword:lawyer&#x27;, &#x27;sensitive_keyword:court&#x27;, &#x27;sensitive_intent:legal&#x27;]
+Q: Do you sell gift wrapping for birthday parties?
+   escalate=True priority=normal ticket=3 reasons=[&#x27;low_confidence:0.000&#x27;, &#x27;low_intent_confidence:0.000&#x27;, &#x27;no_evidence&#x27;]
+Queue after 400s (service order):
+- ticket 1 priority=urgent intent=complaint sla=breached effective_priority=128.7
+- ticket 2 priority=high intent=legal sla=ok effective_priority=94.4
+- ticket 3 priority=normal intent=general sla=ok effective_priority=53.3
+agent-1 claimed ticket 1: &#x27;This is terrible service, I want a refund of $80 right now!&#x27;
+Stats: {&#x27;waiting&#x27;: 2, &#x27;claimed&#x27;: 1, &#x27;resolved&#x27;: 0, &#x27;total&#x27;: 3, &#x27;breached&#x27;: 0, &#x27;at_risk&#x27;: 0, &#x27;oldest_wait_seconds&#x27;: 400.0, &#x27;average_wait_seconds&#x27;: 400.0, &#x27;next_ticket_id&#x27;: 2}</pre>
+<p><a href="index.html">All examples</a> - <a href="../api.html">API reference</a> - <a href="../index.html">home</a></p><hr><p><small>ai-support-agent-kit v2.0.0 - MIT license - zero dependencies, local-first. <a href="../index.html">Documentation home</a></small></p></body></html>
