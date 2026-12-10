@@ -445,4 +445,4 @@ On this machine （本机实测）: indexing 5,000 documents takes about 1–2 s
 
 ---
 
-*Need this adapted to your files and rules, or done for you? Custom service: [AI Customer-Support Chatbot — grounded in your own docs](https://www.fiverr.com/dishaodev/build-an-ai-customer-support-chatbot-for-your-website-with-your-own-docs) (from $80). Related open-source tools: [review-reply-assistant](https://github.com/shaodi2026/review-reply-assistant), [customer-feedback-analyzer](https://github.com/shaodi2026/customer-feedback-analyzer), [email-automation-kit](https://github.com/shaodi2026/email-automation-kit).*
+*Need this adapted to your files and rules, or done for you? Custom service: [AI Customer-Support Chatbot — grounded in your own docs](https://contra.com/dishaodev/work) (from $80). Related open-source tools: [review-reply-assistant](https://github.com/shaodi2026/review-reply-assistant), [customer-feedback-analyzer](https://github.com/shaodi2026/customer-feedback-analyzer), [email-automation-kit](https://github.com/shaodi2026/email-automation-kit).*

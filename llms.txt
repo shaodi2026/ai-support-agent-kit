@@ -49,4 +49,4 @@ python3 examples/demo.py
 
 ## Custom service
 
-- [AI Customer-Support Chatbot — grounded in your own docs](https://www.fiverr.com/dishaodev/build-an-ai-customer-support-chatbot-for-your-website-with-your-own-docs): from $80 on Fiverr — adaptation to your files/rules, or done-for-you delivery.
+- [AI Customer-Support Chatbot — grounded in your own docs](https://contra.com/dishaodev/work): from $80 on Fiverr — adaptation to your files/rules, or done-for-you delivery.
