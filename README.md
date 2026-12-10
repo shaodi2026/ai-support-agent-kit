@@ -378,7 +378,7 @@ Full methodology: [comparison page](https://shaodi2026.github.io/ai-support-agen
 ## Using this as a service deliverable
 
 This kit is designed as the delivery base for a freelance "AI customer
-support bot" service (for example a Fiverr gig for small shops):
+support bot" service (for example a freelance gig for small shops):
 
 1. Collect the client's FAQ, shipping, returns, and warranty documents.
 2. Ingest them, tune the confidence threshold on sample questions, and review
